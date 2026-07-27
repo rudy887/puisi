@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menuju Editor Puisi...</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  background:#000;
+  color:#00ff88;
+  font-family:Consolas, monospace;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+}
+
+/* LATAR BELAKANG MATRIX */
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+}
+
+/* KOTAK UTAMA */
+.card{
+  position:relative;
+  z-index:2;
+  width:90%;
+  max-width:500px;
+  background:rgba(0,0,0,.75);
+  border:1px solid #00ff88;
+  border-radius:20px;
+  padding:50px 35px 35px;
+  box-shadow:
+    0 0 15px #00ff88,
+    0 0 40px rgba(0,255,136,.3);
+  backdrop-filter:blur(6px);
+}
+
+/* JUDUL */
+.title{
+  font-size:32px;
+  text-align:center;
+  margin-bottom:40px;
+  color:#00ff88;
+  text-shadow:0 0 10px #00ff88;
+  animation:blink 1s infinite alternate;
+}
+
+@keyframes blink{
+  from{ opacity:.7; }
+  to{ opacity:1; }
+}
+
+/* GARIS LOADING */
+.loading-line{
+  width:100%;
+  height:4px;
+  background:#111;
+  border-radius:2px;
+  overflow:hidden;
+  border:1px solid #00ff88;
+}
+
+.loading-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg, #00ff88, #00ffcc, #00ff88);
+  background-size:200% 100%;
+  animation:
+    loadingMove 3s linear forwards,
+    shimmer 1.5s linear infinite;
+}
+
+@keyframes loadingMove{
+  to{ width:100%; }
+}
+
+@keyframes shimmer{
+  0%{ background-position:200% 0; }
+  100%{ background-position:-200% 0; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="card">
+  <div class="title">
+    Menuju Editor Puisi
+  </div>
+
+  <!-- GARIS LOADING -->
+  <div class="loading-line">
+    <div class="loading-fill"></div>
+  </div>
+</div>
+
+<script>
+/* ==============================================
+   LANGKAH PERTAMA: HAPUS JEJAK SEJAK HALAMAN DIBUKA
+   ============================================== */
+// Ganti entri riwayat saat ini agar tidak tersimpan sebagai halaman baru
+history.replaceState({}, "", document.referrer || "/");
+
+/* EFEK MATRIX */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letters = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+
+function draw(){
+  ctx.fillStyle = "rgba(0,0,0,0.05)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "#00ff88";
+  ctx.font = fontSize + "px monospace";
+
+  for(let i = 0; i < drops.length; i++){
+    const text = letters[Math.floor(Math.random()*letters.length)];
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+    if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+setInterval(draw, 33);
+
+/* === PENGATURAN === */
+const TUJUAN_URL = "https://docs.google.com/spreadsheets/d/1nCC7xIMsGkDW853Z1y6oZu5ZAKP2SxQMZJxZulXadMQ/edit?gid=0#gid=0";
+
+/* ==============================================
+   LANGKAH KEDUA: HAPUS JEJAK SEPENUHNYA SAAT SELESAI
+   ============================================== */
+setTimeout(() => {
+  // 1. Buka tujuan di tab baru
+  window.open(TUJUAN_URL, "_blank", "noopener,noreferrer");
+
+  // 2. Hapus semua riwayat maju + ganti entri saat ini dengan halaman asal
+  const panjangRiwayat = history.length;
+  history.go(-(panjangRiwayat - 1)); // Kembali jauh ke awal sekaligus hapus jejak
+
+  // 3. Terakhir kali ganti alamat agar tidak ada sisa alamat acak di bilah
+  setTimeout(() => {
+    location.replace(document.referrer || window.location.origin);
+  }, 100);
+
+}, 3000);
+</script>
+
+</body>
+</html>
